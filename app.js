@@ -46,7 +46,7 @@
         if (ad !== bd) return bd - ad;
         return Number(a.sort_order || 0) - Number(b.sort_order || 0);
       })
-      .slice(0, 10);
+      .slice(0, 4);
 
     return [...available, ...sold];
   }
