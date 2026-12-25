@@ -32,7 +32,7 @@
     const response = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/${BUCKET}/${encodePath(path)}`, {
       method: 'GET',
       headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}` },
-      cache: 'force-cache'
+      cache: 'no-store'
     });
     if (!response.ok) throw new Error(`Photo inaccessible (${response.status})`);
     return await response.blob();

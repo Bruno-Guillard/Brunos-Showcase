@@ -36,19 +36,19 @@
     syncDot.title = mode === 'busy' ? 'Mise à jour…' : mode === 'error' ? 'Mise à jour impossible' : 'À jour';
   }
 
+  // The server selects and orders the five most recent sales. Preserve that
+  // order rather than sorting by updated_at (editing an old watch is not a sale).
   function visibleShowcaseItems(items = []) {
-    const available = items.filter(item => item.sale_status !== 'sold');
-    const sold = items
-      .filter(item => item.sale_status === 'sold')
-      .sort((a, b) => {
-        const ad = Date.parse(a.sold_at || a.updated_at || 0) || 0;
-        const bd = Date.parse(b.sold_at || b.updated_at || 0) || 0;
-        if (ad !== bd) return bd - ad;
-        return Number(a.sort_order || 0) - Number(b.sort_order || 0);
-      })
-      .slice(0, 4);
-
+    const available = items.filter(item => item.sale_status === 'available');
+    const sold = items.filter(item => item.sale_status === 'sold').slice(0, 5);
     return [...available, ...sold];
+  }
+
+  function visibleShowcaseData(data) {
+    const items = visibleShowcaseItems(data.items || []);
+    const ids = new Set(items.map(item => item.id));
+    const photos = (data.photos || []).filter(p => ids.has(p.item_id));
+    return { items, photos };
   }
 
   function groupPhotos(rows) {
@@ -163,6 +163,8 @@
 
   function closeDialog() {
     if (dialog.open) dialog.close();
+    detailContent.innerHTML = '';
+    delete detailContent.dataset.itemId;
     document.body.classList.remove('modalOpen');
   }
   closeDetail.addEventListener('click', closeDialog);
@@ -175,15 +177,23 @@
       if (!silent) statusEl.hidden = false;
       setSync('busy');
       try {
-        const data = await ShowcaseCloud.fetchShowcase();
+        const data = visibleShowcaseData(await ShowcaseCloud.fetchShowcase());
         const nextSig = signature(data);
         if (nextSig !== currentSignature) {
+          const nextPhotos = groupPhotos(data.photos);
+          if (dialog.open) {
+            const openId = detailContent.dataset.itemId;
+            const prev = state.items.find(item => item.id === openId);
+            const next = data.items.find(item => item.id === openId);
+            const before = state.photosByItem.get(openId) || [];
+            const after = nextPhotos.get(openId) || [];
+            if (!next || JSON.stringify(prev) !== JSON.stringify(next) ||
+                JSON.stringify(before) !== JSON.stringify(after)) closeDialog();
+          }
           currentSignature = nextSig;
-          state = { items: visibleShowcaseItems(data.items || []), photosByItem: groupPhotos(data.photos || []) };
-          cleanupPhotoUrls(data.photos || []);
+          state = { items: data.items, photosByItem: nextPhotos };
+          cleanupPhotoUrls(data.photos);
           await renderGrid();
-          const openId = dialog.open ? detailContent.dataset.itemId : null;
-          if (dialog.open && !openId) closeDialog();
         } else if (!silent) {
           statusEl.hidden = true;
         }

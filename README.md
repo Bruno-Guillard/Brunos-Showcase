@@ -2,38 +2,19 @@
 
 Vitrine publique en lecture seule reliée à Folio.
 
-## Ce qui est visible
-- uniquement les objets placés dans `En vente`, `À vendre` ou `A vendre` ;
-- nom de la montre ;
-- description ;
-- photos, dans leur ordre Folio.
+## Sélection (1.6)
+- uniquement les objets du dossier `En vente`;
+- au maximum les cinq ventes les plus récentes du dossier `Vendus`;
+- titre public de l’annonce, prix demandé et description;
+- uniquement les photos de vente (`photo_kind = 'sale'`) des montres sélectionnées.
 
-Aucun prix d’achat, prix de vente, bénéfice, frais, trésorerie ou autre donnée privée n’est exposé par l’API de la vitrine.
+Les exclusions individuelles déjà configurées restent actives. Aucun prix d'achat, prix de vente réel, frais, bénéfice, trésorerie, nom interne ou carnet d'atelier n'est exposé par les RPC de la vitrine. Les autorisations sont contrôlées dans Supabase, y compris pour le téléchargement des photos.
 
-## Mise en route
-1. Dans Supabase > SQL Editor > New query, exécuter `SUPABASE-BRUNOS-SHOWCASE.sql` une seule fois.
-2. Créer un nouveau dépôt GitHub, par exemple `Brunos-Showcase`.
-3. Mettre tous les fichiers de ce dossier à la racine du dépôt.
-4. GitHub > Settings > Pages > Deploy from a branch > `main` / `(root)`.
-5. Ouvrir l’URL GitHub Pages.
+Les anciennes ventes sont ordonnées suivant l’ordre historique dans Folio, faute d'une véritable date de vente enregistrée. Les nouvelles entrées dans le dossier Vendus sont horodatées par le serveur, indépendamment des modifications ultérieures des fiches. Le client conserve cet ordre.
 
-La vitrine interroge Supabase au lancement, au retour sur la page et toutes les 20 secondes. Une montre déplacée hors de `En vente` / `À vendre` disparaît donc automatiquement de la vitrine.
+## Mise à jour
+Le site interroge Supabase au lancement, au retour sur la page et toutes les 20 secondes. La migration Supabase `strict_showcase_listed_last_five_sale_photos` est appliquée au projet lié. Ne pas réexécuter les scripts SQL historiques des premières versions sur ce projet, car ils définissaient une sélection plus large.
 
-La page contient aussi `noindex,nofollow` afin de demander aux moteurs de recherche de ne pas l’indexer. Cela ne constitue pas un contrôle d’accès : toute personne possédant l’URL peut ouvrir la vitrine.
+Les fichiers statiques sont déployés depuis GitHub Pages (main, racine). Le cache PWA est versionné.
 
-## V1.1 — Titre d’annonce + Prix
-
-Cette version n'affiche plus le nom interne Folio. Elle utilise uniquement :
-- `listing_title` comme titre public ;
-- `asking_price`, affiché sous le libellé **Prix** ;
-- `description` ;
-- les photos autorisées de la montre.
-
-Avant de publier cette version :
-1. exécuter `SUPABASE-V6.5-ANNONCES.sql` fourni avec Folio V6.5 ;
-2. exécuter `SUPABASE-BRUNOS-SHOWCASE-V1.1.sql` dans Supabase > SQL Editor ;
-3. remplacer ensuite les fichiers du dépôt GitHub `Brunos-Showcase`.
-
-
-## V1.2 — Icône d’application
-Le visuel de la boîte à montres est utilisé comme icône PWA (Android, iOS et favicon).
+La page contient `noindex,nofollow`, ce qui ne constitue pas un contrôle d’accès : toute personne possédant l’URL peut ouvrir la vitrine.
