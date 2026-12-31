@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=1.8">
+  <link rel="stylesheet" href="styles.css?v=1.9">
 </head>
 <body>
   <header class="topbar">
@@ -24,10 +24,13 @@
   </header>
 
   <main>
-    <a class="contactLink" href="https://www.vinted.fr/member/308974040" target="_blank" rel="noopener noreferrer" aria-label="Contacter Bruno sur Vinted">
-      <span class="contactIdentity"><span class="contactLabel">Contact</span><strong>Bruno</strong></span>
-      <span class="contactAction">Vinted <span aria-hidden="true">↗</span></span>
-    </a>
+    <div class="contactBar">
+      <button id="openMessages" class="chat-entry" type="button" aria-label="Contacter Bruno et consulter mes messages">
+        <span class="contactIdentity"><span class="contactLabel">Contact</span><strong>Bruno</strong></span>
+        <span class="contactAction">Messages <span id="guestUnread" class="chat-badge" hidden></span></span>
+      </button>
+      <a class="contactLink" href="https://www.vinted.fr/member/308974040" target="_blank" rel="noopener noreferrer" aria-label="Voir le profil de Bruno sur Vinted"><span class="contactAction">Vinted <span aria-hidden="true">↗</span></span></a>
+    </div>
     <section id="status" class="status">Chargement…</section>
     <section id="grid" class="catalogSections" aria-live="polite"></section>
     <section id="empty" class="empty" hidden>
@@ -44,7 +47,15 @@
     </div>
   </dialog>
 
-  <script src="cloud.js?v=1.6"></script>
-  <script src="app.js?v=1.7"></script>
+  <dialog id="messagesDialog" class="detailDialog" aria-label="Messagerie privée">
+    <div class="detailShell chat-shell">
+      <button id="closeMessages" class="closeBtn" type="button" aria-label="Fermer la messagerie">×</button>
+      <div id="messagesContent" class="chat-page"></div>
+    </div>
+  </dialog>
+  <script src="cloud.js?v=1.9"></script>
+  <script src="chat-ui.js?v=1"></script>
+  <script src="messages.js?v=1"></script>
+  <script src="app.js?v=1.9"></script>
 </body>
 </html>

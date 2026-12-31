@@ -11,11 +11,11 @@
     'Content-Type': 'application/json'
   };
 
-  async function rpc(name) {
+  async function rpc(name, args = {}, array = true) {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
       method: 'POST',
       headers,
-      body: '{}',
+      body: JSON.stringify(args),
       cache: 'no-store'
     });
     const data = await response.json().catch(() => null);
@@ -23,7 +23,7 @@
       const msg = data?.message || data?.hint || data?.error || `Erreur ${response.status}`;
       throw new Error(msg);
     }
-    return Array.isArray(data) ? data : [];
+    return array ? (Array.isArray(data) ? data : []) : data;
   }
 
   const encodePath = path => String(path).split('/').map(encodeURIComponent).join('/');
@@ -46,6 +46,7 @@
       ]);
       return { items, photos };
     },
+    chat: (action, token, args = {}) => rpc('showcase_chat_guest_v1', { ...args, p_action:action, p_token:token }, false),
     downloadPhoto
   };
 })();

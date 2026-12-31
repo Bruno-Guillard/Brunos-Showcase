@@ -163,6 +163,7 @@
             <span class="statusBadge ${item.sale_status === 'sold' ? 'sold' : 'available'}">${item.sale_status === 'sold' ? 'VENDU' : 'DISPO'}</span>
           </div>` : `
           <div class="detailPrice"><span class="statusBadge ${item.sale_status === 'sold' ? 'sold' : 'available'}">${item.sale_status === 'sold' ? 'VENDU' : 'DISPO'}</span></div>`}
+        ${item.sale_status === 'available' ? `<div class="watch-contact"><button type="button" class="chat-primary" id="askAboutWatch">Contacter Bruno</button><span class="chat-help">Achat sur Vinted, échange privé ici.</span></div>` : ''}
       </div>
       <div class="detailGallery" id="detailGallery">
         ${photos.length ? photos.map(() => '<div class="detailPhoto loading"></div>').join('') : '<div class="noPhoto">Aucune photo</div>'}
@@ -171,6 +172,7 @@
     `;
     dialog.showModal();
     document.body.classList.add('modalOpen');
+    detailContent.querySelector('#askAboutWatch')?.addEventListener('click',()=>{closeDialog();window.ShowcaseMessages.open(item);});
 
     const slots = [...detailContent.querySelectorAll('.detailPhoto')];
     await Promise.all(photos.map(async (p, i) => {
@@ -193,7 +195,7 @@
   }
   closeDetail.addEventListener('click', closeDialog);
   dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
-  dialog.addEventListener('close', () => document.body.classList.remove('modalOpen'));
+  dialog.addEventListener('close', () => {if(!document.getElementById('messagesDialog')?.open)document.body.classList.remove('modalOpen');});
 
   async function refresh({ silent = false } = {}) {
     if (refreshInFlight) return refreshInFlight;
