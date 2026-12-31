@@ -87,6 +87,7 @@
     card.type = 'button';
     card.className = 'watchCard';
     card.dataset.id = item.id;
+    card.dataset.saleStatus = item.sale_status;
     card.innerHTML = `
       <div class="thumbWrap"><div class="thumb placeholder"><span>⌚</span></div></div>
       <div class="cardName">${escapeHtml(item.listing_title || 'Montre')}</div>
@@ -108,9 +109,32 @@
     emptyEl.hidden = state.items.length !== 0;
     statusEl.hidden = true;
 
-    for (const item of state.items) {
-      const card = cardSkeleton(item);
-      grid.appendChild(card);
+    // Keep exactly the server-selected and ordered items; the new sections
+    // are presentation only, and do not change the public selection.
+    const cards = [];
+    for (const [saleStatus, title] of [['available','Montres disponibles'],['sold','Dernières vendues']]) {
+      const items = state.items.filter(item => item.sale_status === saleStatus);
+      if (!items.length) continue;
+      const section = document.createElement('section');
+      section.className = 'catalogSection';
+      const heading = document.createElement('h2');
+      heading.className = 'sectionTitle';
+      heading.id = 'showcase-' + saleStatus;
+      heading.textContent = title;
+      section.setAttribute('aria-labelledby', heading.id);
+      const group = document.createElement('div');
+      group.className = 'watchGrid';
+      section.appendChild(heading);
+      section.appendChild(group);
+      grid.appendChild(section);
+      for (const item of items) {
+        const card = cardSkeleton(item);
+        group.appendChild(card);
+        cards.push([item,card]);
+      }
+    }
+
+    for (const [item,card] of cards) {
       const first = state.photosByItem.get(item.id)?.[0];
       if (!first) continue;
       try {
@@ -131,7 +155,7 @@
     detailContent.innerHTML = `
       <div class="detailHead">
         <div class="detailEyebrow">Bruno’s Showcase</div>
-        <h2>${escapeHtml(item.listing_title || 'Montre')}</h2>
+        <h2 id="detailTitle">${escapeHtml(item.listing_title || 'Montre')}</h2>
         ${item.asking_price !== null && item.asking_price !== undefined ? `
           <div class="detailPrice">
             <span>Prix</span>
